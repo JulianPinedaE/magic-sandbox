@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Magic Sandbox v0.1.0</title>
+<title>Magic Sandbox v0.2.0</title>
 <meta name="description" content="Magic Sandbox: sandbox 3D de combate con skills combinables. Arma tus magias pieza por pieza y prueba contra el Dummy o el Rock monster.">
 <meta name="theme-color" content="#0b0e1a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.json?v=0.1.0">
+<link rel="manifest" href="manifest.json?v=0.2.0">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; overflow:hidden; }
@@ -35,12 +35,25 @@ button, input, select { font:inherit; color:inherit; }
 #hint { bottom:10px; left:50%; transform:translateX(-50%); font-size:11px; background:rgba(5,8,20,.55); padding:5px 10px; border-radius:8px; text-shadow:none; white-space:nowrap; max-width:96vw; overflow:hidden; }
 #toast { left:50%; top:22%; transform:translateX(-50%); font-size:20px; font-weight:800; text-shadow:0 2px 8px #000; opacity:0; transition:opacity .25s; white-space:nowrap; }
 #toast.show { opacity:1; }
-#joy { left:14px; bottom:70px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.3); touch-action:none; }
-#joyKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.35); border:2px solid rgba(255,255,255,.6); }
-#touchBtns { right:10px; bottom:10px; display:grid; grid-template-columns:1fr 1fr; gap:6px; width:min(210px, 52vw); max-height:86dvh; overflow:hidden; align-content:end; }
+#lockMarker { left:50%; top:50%; transform:translate(-50%,-150%); font-size:12px; font-weight:800; background:rgba(5,8,20,.75); padding:5px 9px; border-radius:8px; border:1px solid #ffd94d; text-align:center; max-width:80vw; }
+#joy, #joyCam { width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.07); border:2px solid rgba(255,255,255,.3); touch-action:none; }
+#joy { left:14px; bottom:70px; }
+#joyCam { right:14px; bottom:70px; }
+#joyKnob, #joyCamKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.35); border:2px solid rgba(255,255,255,.6); }
+#touchBtns { right:10px; bottom:200px; display:grid; grid-template-columns:1fr 1fr; gap:6px; width:min(210px, 52vw); max-height:34dvh; overflow-y:auto; align-content:start; }
 .tbtn { min-width:0; width:100%; min-height:44px; padding:5px 6px; border-radius:10px; border:1px solid rgba(255,255,255,.35); background:rgba(10,14,34,.72); font-size:10px; font-weight:800; touch-action:none; position:relative; text-align:center; line-height:1.15; }
 .tbtn .cd { position:absolute; inset:0; background:rgba(0,0,0,.55); border-radius:12px; display:none; align-items:center; justify-content:center; font-size:13px; }
 .tbtn.cooling .cd { display:flex; }
+.tbtn.active { background:#2e7d46; border-color:#7ee2a0; }
+.panelHead .chev { margin-left:auto; background:#1c2244; border:1px solid rgba(255,255,255,.25); border-radius:8px; min-width:40px; min-height:32px; font-size:15px; cursor:pointer; }
+.panelHead .chev + .x { margin-left:8px; }
+.secHead { display:block; width:100%; text-align:left; padding:12px; margin:6px 0; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:#1c2244; font-weight:800; font-size:14px; cursor:pointer; min-height:44px; }
+.secHead:active { background:#2a3266; }
+.piecePalette { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; }
+.pieceGroup { grid-column:1 / -1; font-size:11px; font-weight:800; opacity:.8; margin-top:8px; letter-spacing:.03em; }
+.piecePick { min-height:44px; padding:10px 8px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:#1c2244; font-weight:700; font-size:13px; cursor:pointer; text-align:center; }
+.piecePick:active { background:#2a3266; }
+.pieceToggle { flex:0 0 auto; min-width:44px; min-height:32px; border-radius:8px; border:1px solid rgba(255,255,255,.25); background:#1c2244; font-weight:800; font-size:13px; cursor:pointer; }
 .panelWrap { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(3,5,12,.62); padding:10px; }
 .panelWrap.open { display:flex; }
 .panel { background:#12162b; border:1px solid rgba(255,255,255,.2); border-radius:14px; width:min(560px, 96vw); max-height:calc(100dvh - 20px); display:flex; flex-direction:column; }
@@ -82,7 +95,8 @@ table.mx th { font-size:8px; padding:2px; }
 }
 @media (orientation:landscape) and (max-height:500px) {
   #joy { bottom:14px; }
-  #touchBtns { bottom:14px; max-height:70dvh; }
+  #joyCam { bottom:14px; }
+  #touchBtns { bottom:150px; max-height:40dvh; overflow-y:auto; }
   #bars { bottom:auto; top:56px; left:10px; }
 }
 @media (max-height:500px) {
@@ -92,19 +106,22 @@ table.mx th { font-size:8px; padding:2px; }
 </head>
 <body>
 <div id="scene"></div>
-<div class="hud" id="topbar"><div id="brand">Magic Sandbox <small>v0.1.0</small></div><button id="pauseBtn" aria-label="Pausa">II</button></div>
+<div class="hud" id="topbar"><div id="brand">Magic Sandbox <small>v0.2.0</small></div><button id="pauseBtn" aria-label="Pausa">II</button></div>
 <div class="hud" id="bars"><div class="barLabel">Vida</div><div class="bar"><i id="hpFill"></i></div><div class="barLabel">Aguante</div><div class="bar"><i id="stFill"></i></div></div>
 <div class="hud" id="enemyBar" style="display:none"><div id="enemyName"></div><div class="bar"><i id="enemyFill"></i></div></div>
 <div class="hud" id="cross"></div>
-<div class="hud" id="hint">WASD moverse · Flechas girar · F jab · G cross · H guardia · Espacio saltar · P pausa</div>
+<div class="hud" id="hint">WASD moverse · Flechas mirar · F jab · L fijar · P pausa</div>
 <div class="hud" id="toast"></div>
+<div class="hud" id="lockMarker" style="display:none"></div>
 <div class="hud" id="joy" style="display:none"><div id="joyKnob"></div></div>
+<div class="hud" id="joyCam" style="display:none"><div id="joyCamKnob"></div></div>
 <div class="hud" id="touchBtns" style="display:none"></div>
 <div class="panelWrap" id="panelPause"><div class="panel"><div class="panelHead"><b>Pausa</b><button class="x" data-close aria-label="Cerrar">X</button></div><div class="panelBody" id="pauseBody"></div></div></div>
 <div class="panelWrap" id="panelEnemy"><div class="panel"><div class="panelHead"><b>Elegir enemigo</b><button class="x" data-close aria-label="Cerrar">X</button></div><div class="panelBody" id="enemyBody"></div></div></div>
-<div class="panelWrap" id="panelEditor"><div class="panel"><div class="panelHead"><b>Editor de skills</b><button class="x" data-close aria-label="Cerrar">X</button></div><div class="panelBody" id="editorBody"></div></div></div>
+<div class="panelWrap" id="panelEditor"><div class="panel"><div class="panelHead"><b>Editor de skills</b><button class="chev" id="editorCollapseBtn" aria-label="Colapsar editor">v</button><button class="x" data-close aria-label="Cerrar">X</button></div><div class="panelBody" id="editorBody"></div></div></div>
 <div class="panelWrap" id="panelSettings"><div class="panel"><div class="panelHead"><b>Ajustes</b><button class="x" data-close aria-label="Cerrar">X</button></div><div class="panelBody" id="settingsBody"></div></div></div>
-<script type="module" src="js/game.js?v=0.1.0"></script>
+<script src="js/meta.js?v=0.2.0"></script>
+<script type="module" src="js/game.js?v=0.2.0"></script>
 <script>
 (function () {
   if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;

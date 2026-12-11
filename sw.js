@@ -1,9 +1,10 @@
-const CACHE = "magic-sandbox-v0.1.0";
+const CACHE = "magic-sandbox-v0.2.0";
 const ASSETS = [
   "./",
   "./index.html",
   "./js/three.module.min.js",
   "./js/game.js",
+  "./js/meta.js",
   "./favicon.svg",
   "./manifest.json"
 ];
